@@ -1,2 +1,5 @@
 AI2210_EventFlow_Dataset/
 AI2210 - Project.pdf
+cache/
+__pycache__/
+reports/
