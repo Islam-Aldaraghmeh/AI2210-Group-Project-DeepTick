@@ -47,21 +47,32 @@ We agree to write code that a tired teammate can read at 2am without asking an A
 - **Notebooks are for exploration and plots only.** Reusable logic lives in `src/` and is imported.
 - A notebook that produces a reported result must run top to bottom on a fresh kernel.
 
-Suggested layout:
+**Each big task gets its own folder in `src/`, and its notebook goes in `notebooks/`.**
+
+- Put all the code for your task in one folder named after it, e.g. `src/Data Quality/`, `src/Feature Analysis/`.
+- Don't add loose task files directly under `src/`. Only code that every task shares lives there.
+- Your notebook goes in `notebooks/`, named after the task, e.g. `notebooks/feature_analysis.ipynb`. No notebooks inside `src/`.
+- Your task's config goes in `configs/`, named after the task, e.g. `configs/data_quality.json`.
+- Follow the layout below. Don't invent new top-level folders without agreeing on it first.
+
+Repo layout:
 
 ```
-data/raw/            # original CSVs, never edited (gitignored)
+AI2210_EventFlow_Dataset/   # original CSVs, never edited (gitignored)
 src/
-  data.py            # loading, splitting
-  features.py        # feature engineering
-  models/            # one file per model family
-  train.py           # training + validation loop
-  generate.py        # autoregressive rollouts + diagnostics
-  utils.py           # timing, caching, run logging
-configs/             # one config per experiment
-runs/                # outputs (gitignored except the experiment log)
-notebooks/           # EDA and figures
-experiment_log.csv   # one row per reported run
+  Data Quality/             # one folder per big task
+    data.py
+    data_quality.py
+    imputation.py
+    plots_quality.py
+  <Your Task>/              # your task's code goes here
+configs/                    # one config per task or experiment
+notebooks/                  # one notebook per task, EDA and figures
+runs/                       # outputs (gitignored except the experiment log)
+cache/                      # cached intermediate data (gitignored)
+reports/                    # generated reports (gitignored)
+experiment_log.csv          # one row per reported run
+requirements.txt
 ```
 
 ---

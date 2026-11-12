@@ -3,3 +3,4 @@ AI2210 - Project.pdf
 cache/
 __pycache__/
 reports/
+.DS_Store
