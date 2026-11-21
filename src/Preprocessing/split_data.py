@@ -1,62 +1,70 @@
+import argparse
 import pandas as pd
 import json
-from collections import namedtuple
 import numpy as np
 from pathlib import Path
-from src.utils import rename
 
 
-def split_data(data_root_path, config_path, output_dir, save_output = True):
-    """splits data by sequenc_id, can return empty dataframes if the share was 0"""
+def split_data(data, config):
+    """splits data by sequence_id, can return empty dataframes if the share was 0"""
     
-    data_root_path = Path(data_root_path)
-    config_path = Path(config_path)
-    output_dir = Path(output_dir)
-    
-    output_dir.mkdir(exist_ok=True)
-    
-    # load stuff
-    data = pd.read_csv(data_root_path)
-    with open(config_path, "r") as f:
-        config = json.load(f)
-
-
+    # Read config
+    seed = config["seed"]
+    shuffle = config["shuffle"]
     train_share = config["train_share"]
     val_share = config["val_share"]
-    # test share is derivable
+    # test_share is derivable
     
-    # preparing to split by sequence_id and NOT event_id
+    # check shares make sense
+    if train_share + val_share > 1:
+        raise ValueError("train_share + val_share must be <= 1")
+    
+    
+    if shuffle:
+        codes, uniques = pd.factorize(data["sequence_id"])
+        rng = np.random.default_rng(seed)  
+        groups = [g for _, g in data.groupby(codes, sort=False)]
+        rng.shuffle(groups)
+        data = pd.concat(groups, ignore_index=True)
+
+
+    # splitting by sequence_id and NOT event_id
     # this is so events in the same sequence stay together
     codes, uniques = pd.factorize(data["sequence_id"])
-
     n = len(uniques)
 
-    train_threshold = int(np.floor(n * train_share))
-    val_threshold = train_threshold + int(np.floor(n * val_share))
+    train_threshold = round(n * train_share)
+    val_threshold = round(n * (train_share + val_share))
 
     train = data[(codes < train_threshold)]
     val = data[(codes >= train_threshold) & (codes < val_threshold)]
     test = data[(codes >= val_threshold)]
-    
-    name = data_root_path.name
-    
-    new_name_train = rename(name, "train_splitted")
-    new_name_val = rename(name, "val_splitted")
-    new_name_test = rename(name, "test_splitted")
-    
-    
-    if save_output:
-        train.to_csv(output_dir / new_name_train)
-        val.to_csv(output_dir / new_name_val)
-        test.to_csv(output_dir / new_name_test)
     
     out = {
         "train": train,
         "val": val,
         "test": test
         }
+
     return out
         
         
 if __name__ == "__main__":
-    pass
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", required=True)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--output_dir", required=True)
+    args = parser.parse_args()
+    
+    data_path = Path(args.data)
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
+    data = pd.read_csv(data_path)
+    with open(args.config, "r") as f:
+        config = json.load(f)
+    
+    out = split_data(data, config)
+    
+    for name, df in out.items():
+        df.to_csv(output_dir / f"{data_path.stem}_split_{name}.csv", index=False)

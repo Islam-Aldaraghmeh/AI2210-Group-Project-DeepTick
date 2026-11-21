@@ -1,0 +1,24 @@
+{
+    "seed": 42,
+    "drop_columns_names": [
+            "telemetry_ch_1",
+            "telemetry_ch_2", 
+            "telemetry_ch_3", 
+            "telemetry_ch_4"
+        ],
+
+    "back_median_window_size": 3,
+    "missing_columns": [
+            "load_reading",
+            "temperature_reading",
+            "temp_probe_b",
+            "vibration_reading",
+            "vibration_probe_b",
+            "pressure_reading",
+            "power_draw",
+            "coolant_flow",
+            "control_signal",
+            "efficiency_estimate",
+            "acoustic_level"
+            ]
+}

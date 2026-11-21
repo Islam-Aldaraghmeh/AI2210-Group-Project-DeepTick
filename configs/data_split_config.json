@@ -1,4 +1,6 @@
 {
-"train_share": 0.7,
-"val_share": 0.2
+    "seed": 42,
+    "shuffle": false,
+    "train_share": 0.7,
+    "val_share": 0.2
 }
