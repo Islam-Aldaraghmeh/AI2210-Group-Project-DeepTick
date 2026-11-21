@@ -1,6 +1,9 @@
 AI2210_EventFlow_Dataset/
 AI2210 - Project.pdf
 cache/
-__pycache__/
 reports/
+outputs/
+
 .DS_Store
+__pycache__/
+myproject.egg-info

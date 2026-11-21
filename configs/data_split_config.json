@@ -1,0 +1,4 @@
+{
+"train_share": 0.7,
+"val_share": 0.2
+}
