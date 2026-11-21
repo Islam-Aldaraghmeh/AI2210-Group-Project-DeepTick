@@ -1,0 +1,12 @@
+{
+  "train_rows": {"min_history": 1, "max_history": 250},
+  "val_rows": {"min_history": 90, "max_history": 220},
+  "baselines": [
+    {"name": "class_frequency", "type": "class_frequency"},
+    {"name": "repeat_last_event", "type": "repeat_last"},
+    {"name": "exponential_smoothing", "type": "exponential_smoothing"},
+    {"name": "last_event", "type": "last_events", "n_events": 1, "smoothing": 0.5},
+    {"name": "last_three_events", "type": "last_events", "n_events": 3, "smoothing": 1.0},
+    {"name": "logistic_regression", "type": "logistic", "C": 1.0, "max_iter": 300}
+  ]
+}

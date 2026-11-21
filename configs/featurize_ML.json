@@ -1,0 +1,22 @@
+{
+  "seed": 2210,
+  "features": {
+    "past_events": {"use": true, "steps": 5},
+    "since_each_event": {"use": true},
+    "recent_event_counts": {"use": true, "window": 20},
+    "smoothed_event_shares": {"use": true, "alpha": 0.3},
+    "trouble_context": {"use": true, "window": 10},
+    "sensor_changes": {"use": true, "steps": 3},
+    "since_key_events": {"use": false},
+    "time_since": {"use": false},
+    "machine_deviation": {"use": false},
+    "twin_probe_average": {"use": false},
+    "probe_gap": {"use": false},
+    "low_cooling": {"use": false, "threshold": 0.25},
+    "rolling_means": {"use": false, "window": 5},
+    "past_severity": {"use": false},
+    "position": {"use": false},
+    "missing_sensors": {"use": false},
+    "ngram": {"use": false, "long": 4, "short": 2, "min_count": 20, "smoothing": 0.5, "folds": 5}
+  }
+}
