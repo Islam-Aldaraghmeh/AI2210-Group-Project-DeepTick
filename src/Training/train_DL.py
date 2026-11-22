@@ -1,0 +1,77 @@
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+
+class DLTrainer:
+    def __init__(self, config):
+        self.config = config
+        self.loss = nn.CrossEntropyLoss()
+        self.optimizer = None
+        self.train_losses = []
+        self.val_losses = []
+        self.device = config["device"]
+        
+    
+    def get_optimizer(self, model):
+        if self.config["optimizer_name"] == "AdamW":
+            return optim.AdamW(
+                model.parameters(),
+                lr = self.config["learning_rate"]
+                )
+        else:
+            raise ValueError(f"Unknown optimizer: {self.config['optimizer_name']}")
+    
+        
+    def train_epoch(self, model, optimizer, train_loader, val_loader):
+        model.train()
+        train_loss = 0
+        val_loss = 0
+        for x, y in train_loader:
+            x, y = x.to(self.device), y.to(self.device)
+            optimizer.zero_grad()
+            pred = model(x)
+            loss = self.loss(pred, y)
+            loss.backward()
+            optimizer.step()
+            train_loss += loss.item()
+        
+        epoch_train_loss = train_loss / len(train_loader)
+        
+        model.eval()
+        with torch.no_grad():
+            for x, y in val_loader:
+                x, y = x.to(self.device), y.to(self.device)
+                pred = model(x)
+                loss = self.loss(pred, y)
+                val_loss += loss.item()
+        
+        epoch_val_loss = val_loss / len(val_loader)
+        
+        out = {
+            "epoch_train_loss": epoch_train_loss,
+            "epoch_val_loss": epoch_val_loss,
+            }
+        
+        return out
+    
+    
+    def train(self, model, train_loader, val_loader, fresh = False):
+        model.to(self.device)
+    
+        if self.optimizer is None or fresh:
+            self.optimizer = self.get_optimizer(model)
+            self.train_losses = []
+            self.val_losses = []
+        
+        start = len(self.train_losses) + 1
+        for epoch in range(start, start + self.config["num_epochs"]):
+            result = self.train_epoch(model, self.optimizer, train_loader, val_loader)
+            epoch_train_loss = result["epoch_train_loss"]
+            epoch_val_loss = result["epoch_val_loss"]
+            
+            self.train_losses.append(epoch_train_loss)
+            self.val_losses.append(epoch_val_loss)
+
+            print(f"Epoch {epoch}: train: {epoch_train_loss:.4f} | val: {epoch_val_loss:.4f}")
+

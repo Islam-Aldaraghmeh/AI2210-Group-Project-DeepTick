@@ -1,0 +1,8 @@
+{
+    "device": "cpu",
+    "optimizer_name": "AdamW",
+    "learning_rate": 0.001,
+    "num_epochs": 20,
+    "batch_size": 64,
+    "target_column": "event_type"
+}
