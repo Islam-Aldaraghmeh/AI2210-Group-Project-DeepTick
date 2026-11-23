@@ -1,0 +1,164 @@
+{
+  "seed": 2210,
+  "id_col": "sequence_id",
+  "order_col": "event_index",
+  "time_col": "timestamp",
+  "event_col": "event_type",
+  "sensor_cols": [
+    "load_reading",
+    "temperature_reading",
+    "vibration_reading",
+    "pressure_reading",
+    "power_draw",
+    "coolant_flow",
+    "control_signal",
+    "ambient_index",
+    "efficiency_estimate",
+    "acoustic_level"
+  ],
+  "event_sets": {
+    "trouble": [
+      "TEMP_WARNING",
+      "VIBRATION_WARNING",
+      "PRESSURE_WARNING",
+      "COOLING_FAULT",
+      "EMERGENCY_STOP"
+    ],
+    "repair": [
+      "COMPONENT_REPLACED"
+    ]
+  },
+  "scaling": "standard",
+  "float_format": "%.6g",
+  "targets": {
+    "next_gap": {
+      "enabled": false,
+      "log1p": true
+    }
+  },
+  "features": {
+    "categorical": {
+      "enabled": true,
+      "cols": [
+        "event_type",
+        "severity"
+      ]
+    },
+    "sensors_current": {
+      "enabled": true
+    },
+    "event_lags": {
+      "enabled": true,
+      "lags": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "time_gap": {
+      "enabled": true,
+      "log1p": true
+    },
+    "since_event_type": {
+      "enabled": true,
+      "clip": 100,
+      "log1p": true
+    },
+    "window_counts": {
+      "enabled": true,
+      "window": 20
+    },
+    "sensor_diff": {
+      "enabled": true,
+      "lag": 3,
+      "cols": null
+    },
+    "trouble_stats": {
+      "enabled": true,
+      "window": 10
+    },
+    "since_repair_problem": {
+      "enabled": false,
+      "clip": 100,
+      "log1p": true
+    },
+    "sensor_deviation": {
+      "enabled": false,
+      "cols": null
+    },
+    "clock_since_repair_problem": {
+      "enabled": false,
+      "log1p": true
+    },
+    "position": {
+      "enabled": false,
+      "log1p": true
+    },
+    "smoothed_shares": {
+      "enabled": false,
+      "alpha": 0.3
+    },
+    "cleaning_flags": {
+      "enabled": false,
+      "suffixes": [
+        "_spike",
+        "_missing"
+      ]
+    },
+    "streaks": {
+      "enabled": false,
+      "clip": 100,
+      "log1p": true
+    },
+    "machine_profile": {
+      "enabled": false
+    },
+    "severity_history": {
+      "enabled": false,
+      "col": "severity",
+      "lags": [
+        1,
+        2
+      ],
+      "window": 10
+    },
+    "pattern_ids": {
+      "enabled": false,
+      "sizes": [
+        2,
+        3
+      ],
+      "min_count": 50
+    },
+    "sensor_dynamics": {
+      "enabled": false,
+      "cols": [
+        "load_reading",
+        "temperature_reading",
+        "vibration_reading",
+        "pressure_reading",
+        "power_draw",
+        "coolant_flow",
+        "control_signal",
+        "efficiency_estimate"
+      ],
+      "diff_lags": [
+        1,
+        10
+      ],
+      "std_window": 10
+    },
+    "time_gap_dynamics": {
+      "enabled": false,
+      "lags": [
+        1,
+        2
+      ],
+      "log1p": true,
+      "short_window": 3,
+      "long_window": 10,
+      "log_ratio": true
+    }
+  }
+}
