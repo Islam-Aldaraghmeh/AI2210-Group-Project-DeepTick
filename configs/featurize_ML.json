@@ -1,0 +1,56 @@
+{
+    "seed": 1,
+    "events": [
+        "COMPONENT_REPLACED",
+        "CONTROL_ALERT",
+        "COOLING_ACTIVATED",
+        "COOLING_FAULT",
+        "EMERGENCY_STOP",
+        "LOAD_DECREASE",
+        "LOAD_INCREASE",
+        "MAINTENANCE_CHECK",
+        "PRESSURE_WARNING",
+        "RECOVERY",
+        "ROUTINE_CHECK",
+        "SENSOR_RESET",
+        "TEMP_WARNING",
+        "VIBRATION_WARNING"
+    ],
+    "trouble_events": ["COOLING_FAULT", "TEMP_WARNING", "VIBRATION_WARNING", "EMERGENCY_STOP"],
+    "sensors": [
+        "load_reading",
+        "temperature_reading",
+        "temp_probe_b",
+        "vibration_reading",
+        "vibration_probe_b",
+        "pressure_reading",
+        "power_draw",
+        "coolant_flow",
+        "control_signal",
+        "ambient_index"
+    ],
+    "twin_probes": [
+        ["temperature_reading", "temp_probe_b"],
+        ["vibration_reading", "vibration_probe_b"]
+    ],
+    "features": {
+        "past_events": {"use": true, "steps": 5},
+        "since_each_event": {"use": true},
+        "recent_event_counts": {"use": true, "window": 20},
+        "smoothed_event_shares": {"use": true, "alpha": 0.3},
+        "trouble_context": {"use": true, "window": 10},
+        "since_key_events": {"use": false},
+        "time_since": {"use": false},
+        "past_severity": {"use": false},
+        "position": {"use": false},
+        "ngram": {"use": false, "long": 4, "short": 2, "min_count": 20, "smoothing": 0.5, "folds": 5},
+
+        "sensor_changes": {"use": true, "steps": 3},
+        "machine_deviation": {"use": false},
+        "twin_probe_average": {"use": false},
+        "probe_gap": {"use": false},
+        "low_cooling": {"use": false, "threshold": 0.25},
+        "rolling_means": {"use": false, "window": 5},
+        "missing_sensors": {"use": false}
+    }
+}

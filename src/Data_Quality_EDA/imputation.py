@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.data import PROBE_PAIRS
+from src.Data_Quality_EDA.data import PROBE_PAIRS
 
 
 def mask_observed_cells(series: pd.Series, fraction: float, seed: int) -> tuple[pd.Series, np.ndarray]:

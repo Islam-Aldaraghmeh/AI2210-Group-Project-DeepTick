@@ -20,68 +20,27 @@ def load_model(model_path):
     raise ValueError("model must be saved as .joblib or .pt")
 
 
-def predict(model, X, config):
-    """uses model.predict if it exists, otherwise runs it like model(x)
-    proba and classes are None when the model can't give probabilities"""
-    
-    if hasattr(model, "predict"):
-        out = {
-            "y_pred": np.asarray(model.predict(X)),
-            "proba": None,
-            "classes": None,
-            }
-        if hasattr(model, "predict_proba"):
-            out["proba"] = np.asarray(model.predict_proba(X))
-            # column order of proba, sklearn keeps it in classes_
-            out["classes"] = getattr(model, "classes_", np.arange(out["proba"].shape[1]))
-        return out
-    
-    # Read config
-    device = config["device"]
-    batch_size = config["batch_size"]
-    
-    if isinstance(model, torch.nn.Module):
-        model.to(device)
-        model.eval()
-    
-    X = torch.tensor(X.to_numpy(), dtype=torch.float32)
-    batch_outs = []
-    with torch.no_grad():
-        for i in range(0, len(X), batch_size):
-            batch_outs.append(model(X[i:i + batch_size].to(device)).cpu())
-    raw = torch.cat(batch_outs)
-    
-    # model already outputs labels, nothing to get probabilities from
-    if raw.ndim == 1:
-        out = {
-            "y_pred": raw.numpy(),
-            "proba": None,
-            "classes": None,
-            }
-        return out
-    
-    # logits -> probabilities -> class index
-    proba = torch.softmax(raw, dim=1).numpy()
-    out = {
-        "y_pred": proba.argmax(axis=1),
-        "proba": proba,
-        "classes": np.arange(proba.shape[1]),
-        }
-    
-    return out
-
-
 def evaluate(model, data, config):
     """evaluates any model on featurized and cleaned data"""
     
     # Read config
     target_col = config["target_column"]
+    min_history = config["min_history"]
+    max_history = config["max_history"]
     
-    y = data[target_col].to_numpy()
+    # the official test cuts every sequence after 90 to 220 events, so only those rows are scored
+    # row i of a sequence ends a history of i + 1 events
+    history = data["event_index"] + 1
+    data = data[(history >= min_history) & (history <= max_history)]
+    
+    # the last row of a sequence has no next event to score
+    data = data[data[target_col].notna()]
+    y = data[target_col].to_numpy().astype(int)
     X = data.drop(columns=[target_col])
-    preds = predict(model, X, config)
-    y_pred = preds["y_pred"]
-    proba = preds["proba"]
+    
+    # every model's predict returns one probability per class, columns in class order
+    proba = np.asarray(model.predict(X))
+    y_pred = proba.argmax(axis=1)
     
     # macro averaged so small classes count as much as big ones
     out = {
@@ -91,8 +50,7 @@ def evaluate(model, data, config):
         "recall_macro": recall_score(y, y_pred, average="macro", zero_division=0),
         "f1_macro": f1_score(y, y_pred, average="macro", zero_division=0),
         "f1_weighted": f1_score(y, y_pred, average="weighted", zero_division=0),
-        # needs probabilities, NaN for models that only output labels
-        "log_loss": log_loss(y, proba, labels=preds["classes"]) if proba is not None else np.nan,
+        "log_loss": log_loss(y, proba, labels=np.arange(proba.shape[1])),
         }
     
     return pd.DataFrame([out])

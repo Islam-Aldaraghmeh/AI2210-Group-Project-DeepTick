@@ -1,9 +1,9 @@
 from pathlib import Path
 
-SEED = 2210
+SEED = 1
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
+ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT / "AI2210_EventFlow_Dataset"
 RESULTS_DIR = ROOT / "results"
 
 TRAIN_FILE = DATA_DIR / "eventflow_train.csv"

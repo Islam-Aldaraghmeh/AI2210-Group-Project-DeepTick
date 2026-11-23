@@ -1,0 +1,28 @@
+{
+    "seed": 1,
+    "events": [
+        "COMPONENT_REPLACED",
+        "CONTROL_ALERT",
+        "COOLING_ACTIVATED",
+        "COOLING_FAULT",
+        "EMERGENCY_STOP",
+        "LOAD_DECREASE",
+        "LOAD_INCREASE",
+        "MAINTENANCE_CHECK",
+        "PRESSURE_WARNING",
+        "RECOVERY",
+        "ROUTINE_CHECK",
+        "SENSOR_RESET",
+        "TEMP_WARNING",
+        "VIBRATION_WARNING"
+    ],
+    "smallest_prob": 1e-15,
+    "model": {
+        "learning_rate": 0.05,
+        "rounds": 350,
+        "leaves": 31,
+        "min_rows_per_leaf": 200,
+        "l2": 1.0
+    },
+    "log_every": 25
+}

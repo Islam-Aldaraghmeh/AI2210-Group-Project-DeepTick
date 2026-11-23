@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.config import TRAIN_FILE, TEST_FILE, LABELS_FILE
+from src.Feature_EDA.config import TRAIN_FILE, TEST_FILE, LABELS_FILE
 
 
 def load_train():

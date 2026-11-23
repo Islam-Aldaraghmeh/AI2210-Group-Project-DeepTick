@@ -1,11 +1,29 @@
 {
-    "seed": 42,
+    "seed": 1,
     "drop_columns_names": [
             "telemetry_ch_1",
             "telemetry_ch_2", 
-            "telemetry_ch_3", 
-            "telemetry_ch_4"
+            "telemetry_ch_3",
+            "telemetry_ch_4",
+            "subsystem",
+            "shift_code",
+            "operator_group",
+            "device_family",
+            "firmware_channel"
         ],
+
+    "spike_columns": [
+            "load_reading",
+            "temperature_reading",
+            "temp_probe_b",
+            "vibration_reading",
+            "vibration_probe_b",
+            "pressure_reading",
+            "power_draw",
+            "coolant_flow",
+            "control_signal"
+            ],
+    "clip_quantiles": [0.01, 0.99],
 
     "back_median_window_size": 3,
     "missing_columns": [

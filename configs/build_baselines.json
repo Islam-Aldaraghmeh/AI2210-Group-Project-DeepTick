@@ -1,0 +1,27 @@
+{
+    "events": [
+        "COMPONENT_REPLACED",
+        "CONTROL_ALERT",
+        "COOLING_ACTIVATED",
+        "COOLING_FAULT",
+        "EMERGENCY_STOP",
+        "LOAD_DECREASE",
+        "LOAD_INCREASE",
+        "MAINTENANCE_CHECK",
+        "PRESSURE_WARNING",
+        "RECOVERY",
+        "ROUTINE_CHECK",
+        "SENSOR_RESET",
+        "TEMP_WARNING",
+        "VIBRATION_WARNING"
+    ],
+    "smallest_prob": 1e-15,
+    "baselines": {
+        "class_frequency": {"use": true},
+        "repeat_last_event": {"use": true},
+        "exponential_smoothing": {"use": true},
+        "last_event": {"use": true, "n_events": 1, "smoothing": 0.5},
+        "last_three_events": {"use": true, "n_events": 3, "smoothing": 1.0},
+        "logistic_regression": {"use": true, "C": 1.0, "max_iter": 300}
+    }
+}
