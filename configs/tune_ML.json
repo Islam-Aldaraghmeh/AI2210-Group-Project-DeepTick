@@ -1,0 +1,13 @@
+{
+    "seed": 1,
+    "n_trials": 20,
+    "smallest_prob": 1e-15,
+    "log_every": 50,
+    "ranges": {
+        "learning_rate": {"low": 0.02, "high": 0.15, "log": true, "int": false},
+        "rounds": {"low": 150, "high": 600, "log": false, "int": true},
+        "leaves": {"low": 15, "high": 63, "log": false, "int": true},
+        "min_rows_per_leaf": {"low": 50, "high": 1000, "log": true, "int": true},
+        "l2": {"low": 0.0, "high": 5.0, "log": false, "int": false}
+    }
+}
