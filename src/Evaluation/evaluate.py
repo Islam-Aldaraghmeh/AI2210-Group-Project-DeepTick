@@ -28,18 +28,18 @@ def evaluate(model, data, config):
     min_history = config["min_history"]
     max_history = config["max_history"]
     
+    # every model's predict returns one probability per class, columns in class order
+    # it gets every row, since sequence models need the events before the scored ones
+    proba = np.asarray(model.predict(data.drop(columns=[target_col])))
+    
     # the official test cuts every sequence after 90 to 220 events, so only those rows are scored
     # row i of a sequence ends a history of i + 1 events
     history = data["event_index"] + 1
-    data = data[(history >= min_history) & (history <= max_history)]
-    
     # the last row of a sequence has no next event to score
-    data = data[data[target_col].notna()]
-    y = data[target_col].to_numpy().astype(int)
-    X = data.drop(columns=[target_col])
+    scored = ((history >= min_history) & (history <= max_history) & data[target_col].notna()).to_numpy()
     
-    # every model's predict returns one probability per class, columns in class order
-    proba = np.asarray(model.predict(X))
+    y = data.loc[scored, target_col].to_numpy().astype(int)
+    proba = proba[scored]
     y_pred = proba.argmax(axis=1)
     
     # macro averaged so small classes count as much as big ones

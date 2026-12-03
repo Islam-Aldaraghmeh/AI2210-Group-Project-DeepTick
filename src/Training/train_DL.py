@@ -1,6 +1,16 @@
+import argparse
+import pandas as pd
+import json
 import torch
 import torch.nn as nn
 import torch.optim as optim
+from pathlib import Path
+from src.utils import split_siblings, timed
+from src.Models.gru import GRU
+from src.Models.transformer import Transformer
+from src.Training.dataset_DL import build_loader
+
+MODELS = {"gru": GRU, "transformer": Transformer}
 
 
 class DLTrainer:
@@ -75,3 +85,65 @@ class DLTrainer:
 
             print(f"Epoch {epoch}: train: {epoch_train_loss:.4f} | val: {epoch_val_loss:.4f}")
 
+
+@timed
+def train_DL(train, val, artifacts, config):
+    """trains one deep model and logs its train and val loss per epoch"""
+    
+    # Read config
+    seed = config["seed"]
+    settings = config["model"]
+    
+    # fixes the starting weights and the order of the batches
+    torch.manual_seed(seed)
+    
+    n_classes = len(artifacts["classes"])
+    model = MODELS[settings["name"]](settings, artifacts["feature_columns"], n_classes)
+    
+    train_loader = build_loader(train, model.cols, config, shuffle=True)
+    val_loader = build_loader(val, model.cols, config, shuffle=False)
+    
+    trainer = DLTrainer(config)
+    trainer.train(model, train_loader, val_loader)
+    
+    training_log = pd.DataFrame({
+        "epoch": range(1, len(trainer.train_losses) + 1),
+        "train_log_loss": trainer.train_losses,
+        "val_log_loss": trainer.val_losses,
+        })
+    
+    out = {
+        # predict runs on cpu
+        "model": model.cpu(),
+        "training_log": training_log,
+        }
+    
+    return out
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--train_path", required=True)
+    parser.add_argument("--artifacts_dir", required=True)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--output_dir", required=True)
+    args = parser.parse_args()
+    
+    artifacts_dir = Path(args.artifacts_dir)
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    
+    with open(args.config, "r") as f:
+        config = json.load(f)
+    
+    paths, _ = split_siblings(args.train_path)
+    train = pd.read_csv(paths["train"])
+    val = pd.read_csv(paths["val"])
+    artifacts = {name: pd.read_csv(artifacts_dir / f"{name}.csv") for name in ["classes", "feature_columns"]}
+    
+    out = train_DL(train, val, artifacts, config)
+    
+    name = config["model"]["name"]
+    # the full model is saved, not a state_dict, so evaluate.py can load it
+    torch.save(out["model"], output_dir / f"{name}.pt")
+    out["training_log"].to_csv(output_dir / f"{name}_training_log.csv", index=False)

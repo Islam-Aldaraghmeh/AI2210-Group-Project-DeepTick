@@ -1,0 +1,17 @@
+{
+    "seed": 1,
+    "device": "cpu",
+    "optimizer_name": "AdamW",
+    "learning_rate": 0.001,
+    "num_epochs": 20,
+    "batch_size": 64,
+    "target_column": "target",
+    "model": {
+        "name": "gru",
+        "embedding_dim": 8,
+        "hidden_size": 128,
+        "num_layers": 1,
+        "dropout": 0.1,
+        "predict_batch_size": 256
+    }
+}

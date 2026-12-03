@@ -1,0 +1,19 @@
+{
+    "data_path": "AI2210_EventFlow_Dataset/eventflow_train.csv",
+    "models_dir": "outputs/experiment",
+    "results_path": "reports/results.csv",
+    "evaluate_splits": ["val", "test"],
+    "stage_configs": {
+        "split": "configs/data_split_config.json",
+        "clean": "configs/data_cleaning_config.json",
+        "featurize_ML": "configs/featurize_ML.json",
+        "featurize_DL": "configs/featurize_DL.json",
+        "evaluate": "configs/evaluate_config.json"
+    },
+    "models": {
+        "baselines": {"use": true, "config": "configs/build_baselines.json"},
+        "tree": {"use": true, "config": "configs/train_ML.json"},
+        "gru": {"use": false, "config": "configs/trainDL_gru_config.json", "tune": false, "tune_config": "configs/tuneDL_gru_config.json"},
+        "transformer": {"use": false, "config": "configs/trainDL_transformer_config.json", "tune": false, "tune_config": "configs/tuneDL_transformer_config.json"}
+    }
+}
