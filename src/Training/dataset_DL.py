@@ -23,18 +23,36 @@ def pad_sequences(data, cols, pad_value):
     return padded
 
 
+def cut_pieces(padded, last_n, pad_value):
+    """every sequence cut into pieces of last_n events, so no prediction sees more than last_n"""
+    n_sequences, n_steps = padded.shape[:2]
+    n_pieces = -(-n_steps // last_n)
+    # pad the time axis up to a multiple of last_n, other axes untouched
+    extra = [(0, 0), (0, n_pieces * last_n - n_steps)] + [(0, 0)] * (padded.ndim - 2)
+    padded = np.pad(padded, extra, constant_values=pad_value)
+    return padded.reshape(n_sequences * n_pieces, last_n, *padded.shape[2:])
+
+
 def build_loader(data, cols, config, shuffle):
-    """featurized rows to batches of whole sequences"""
+    """featurized rows to batches of whole sequences, or of pieces of last_n events"""
 
     # Read config
     target_col = config["target_column"]
     batch_size = config["batch_size"]
+    last_n = config["model"]["last_n"]
 
     x = pad_sequences(data, cols, 0)
 
     # padding and the last row of a sequence have no next event, so they add no loss
     targets = data.fillna({target_col: SKIPPED_TARGET})
     y = pad_sequences(targets, [target_col], SKIPPED_TARGET)[:, :, 0]
+
+    if last_n is not None:
+        x = cut_pieces(x, last_n, 0)
+        y = cut_pieces(y, last_n, SKIPPED_TARGET)
+        # pieces made only of padding have nothing to learn from
+        has_target = (y != SKIPPED_TARGET).any(axis=1)
+        x, y = x[has_target], y[has_target]
 
     dataset = TensorDataset(torch.from_numpy(x), torch.from_numpy(y).long())
     return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle)

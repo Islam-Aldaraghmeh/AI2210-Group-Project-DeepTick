@@ -8,7 +8,8 @@
         "target_column": "target",
         "model": {
             "name": "gru",
-            "predict_batch_size": 256
+            "predict_batch_size": 256,
+            "last_n": null
         }
     },
     "choices": {

@@ -1,0 +1,60 @@
+{
+    "row2_no_event_types": {
+        "models": ["gru", "transformer"],
+        "changes": [
+            ["featurize_DL", "features.categorical.cols", ["severity"]],
+            ["featurize_DL", "features.event_lags.enabled", false]
+        ]
+    },
+    "row3_no_since_event_type": {
+        "models": ["gru", "transformer"],
+        "changes": [["featurize_DL", "features.since_event_type.enabled", false]]
+    },
+    "row4_no_window_counts": {
+        "models": ["gru", "transformer"],
+        "changes": [["featurize_DL", "features.window_counts.enabled", false]]
+    },
+    "row6_no_trouble_stats": {
+        "models": ["gru", "transformer"],
+        "changes": [["featurize_DL", "features.trouble_stats.enabled", false]]
+    },
+    "row7_no_sensor_diff": {
+        "models": ["gru", "transformer"],
+        "changes": [["featurize_DL", "features.sensor_diff.enabled", false]]
+    },
+    "row8_no_sensors": {
+        "models": ["gru", "transformer"],
+        "changes": [
+            ["featurize_DL", "features.sensors_current.enabled", false],
+            ["featurize_DL", "features.sensor_diff.enabled", false]
+        ]
+    },
+    "row9_no_time_gap": {
+        "models": ["gru", "transformer"],
+        "changes": [["featurize_DL", "features.time_gap.enabled", false]]
+    },
+    "row10_last_5": {
+        "models": ["gru", "transformer"],
+        "changes": [["gru", "model.last_n", 5], ["transformer", "model.last_n", 5]]
+    },
+    "row10_last_20": {
+        "models": ["gru", "transformer"],
+        "changes": [["gru", "model.last_n", 20], ["transformer", "model.last_n", 20]]
+    },
+    "row10_last_50": {
+        "models": ["gru", "transformer"],
+        "changes": [["gru", "model.last_n", 50], ["transformer", "model.last_n", 50]]
+    },
+    "row11_gru_1_layer": {
+        "models": ["gru"],
+        "changes": [["gru", "model.num_layers", 1]]
+    },
+    "row12_no_position": {
+        "models": ["transformer"],
+        "changes": [["transformer", "model.use_position", false]]
+    },
+    "row13_no_spike_clipping": {
+        "models": ["gru"],
+        "changes": [["clean", "spike_columns", []]]
+    }
+}

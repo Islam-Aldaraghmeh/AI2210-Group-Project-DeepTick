@@ -20,27 +20,59 @@ def read_json(path):
         return json.load(f)
 
 
+def attach_labels(featurized, labels, class_names):
+    """the provided test has one label per sequence, the next event after its last row"""
+    codes = {name: i for i, name in enumerate(class_names)}
+    next_event = featurized["sequence_id"].map(labels.set_index("sequence_id")["next_event"]).map(codes)
+    is_last = featurized["event_index"] == featurized.groupby("sequence_id")["event_index"].transform("max")
+    # every other row gets no target, so only the given labels are scored
+    return featurized.assign(target=next_event.where(is_last).astype("Int64"))
+
+
 class Experiment:
     """runs the whole pipeline from one config and scores every model the same way"""
 
     def __init__(self, config):
         self.config = config
+        # read once here, so change_setting can edit them before run
         self.stage_configs = {name: read_json(path) for name, path in config["stage_configs"].items()}
+        self.model_configs = {name: read_json(entry["config"]) for name, entry in config["models"].items()}
         self.ML = None
         self.DL = None
         # name -> (model, the featurized splits it reads)
         self.models = {}
+        # name -> train and val log loss per epoch, deep models only
         self.training_logs = {}
         # name -> what tune_DL returned, only for models with tune switched on
         self.tuned = {}
 
 
+    def change_setting(self, config_name, key, value):
+        """sets one stage or model setting, key like 'features.time_gap.enabled'"""
+        configs = self.stage_configs if config_name in self.stage_configs else self.model_configs
+        *path, last = key.split(".")
+        settings = configs[config_name]
+        for part in path:
+            settings = settings[part]
+        # a typo would otherwise add a new key and change nothing
+        if last not in settings:
+            raise KeyError(f"{config_name} has no setting {key}")
+        settings[last] = value
+
+
+    def load_splits(self):
+        """our train, val and test split, plus the provided test set when it is scored"""
+        splits = split_data(pd.read_csv(self.config["data_path"]), self.stage_configs["split"])
+        # its labels are only read when it is scored, which happens once, at the very end
+        if "provided_test" in self.config["evaluate_splits"]:
+            splits["provided_test"] = pd.read_csv(self.config["provided_test"]["data_path"])
+        return splits
+
+
     def prepare_data(self):
         """splits and cleans once, then featurizes once for the ML models and once for the DL models"""
         clean_config = self.stage_configs["clean"]
-
-        data = pd.read_csv(self.config["data_path"])
-        splits = split_data(data, self.stage_configs["split"])
+        splits = self.load_splits()
 
         fill_values = fit_fill_values(splits["train"], clean_config["missing_columns"])
         clip_bounds = fit_clip_bounds(splits["train"], clean_config["spike_columns"], clean_config["clip_quantiles"])
@@ -48,6 +80,13 @@ class Experiment:
 
         self.ML = featurize_ML.featurize(cleaned, self.stage_configs["featurize_ML"])
         self.DL = featurize_DL.featurize(cleaned, self.stage_configs["featurize_DL"])
+
+        if "provided_test" in cleaned:
+            labels = pd.read_csv(self.config["provided_test"]["labels_path"])
+            ML_test = self.ML["splits"]["provided_test"]
+            DL_test = self.DL["splits"]["provided_test"]
+            self.ML["splits"]["provided_test"] = attach_labels(ML_test, labels, self.stage_configs["featurize_ML"]["events"])
+            self.DL["splits"]["provided_test"] = attach_labels(DL_test, labels, self.DL["classes"]["event"])
 
 
     def train_models(self):
@@ -60,7 +99,7 @@ class Experiment:
         for name, entry in self.config["models"].items():
             if not entry["use"]:
                 continue
-            model_config = read_json(entry["config"])
+            model_config = self.model_configs[name]
 
             if name == "baselines":
                 baselines = build_baselines(train, val, self.ML["encoders"], model_config)["models"]
@@ -76,10 +115,8 @@ class Experiment:
                 self.training_logs[name] = result["training_log"]
             else:
                 result = train_DL(DL_splits["train"], DL_splits["val"], self.DL, model_config)
-                model = result["model"]
-                training_log = result["training_log"]
-                self.models[name] = (model, DL_splits)
-                self.training_logs[name] = training_log
+                self.models[name] = (result["model"], DL_splits)
+                self.training_logs[name] = result["training_log"]
 
 
     def evaluate_models(self):
@@ -92,11 +129,13 @@ class Experiment:
                 metrics.insert(0, "model", name)
                 rows.append(metrics)
 
-        return pd.concat(rows, ignore_index=True)
+        results = pd.concat(rows, ignore_index=True)
+        results.insert(0, "run", self.config["run_name"])
+        return results
 
 
     def save_models(self):
-        models_dir = Path(self.config["models_dir"])
+        models_dir = Path(self.config["models_dir"]) / self.config["run_name"]
         models_dir.mkdir(parents=True, exist_ok=True)
 
         for name, (model, _) in self.models.items():
@@ -107,27 +146,46 @@ class Experiment:
                 joblib.dump(model, models_dir / f"{name}.joblib")
 
 
+    def save_results(self, results):
+        """one results file for every run, the training logs and tuning files in a folder per run"""
+        results_path = Path(self.config["results_path"])
+        run_dir = results_path.parent / self.config["run_name"]
+        run_dir.mkdir(parents=True, exist_ok=True)
+
+        if results_path.exists():
+            previous = pd.read_csv(results_path)
+            # running a run name again replaces its old rows
+            results = pd.concat([previous[previous["run"] != self.config["run_name"]], results], ignore_index=True)
+        results.to_csv(results_path, index=False)
+
+        for name, log in self.training_logs.items():
+            log.to_csv(run_dir / f"{name}_training_log.csv", index=False)
+
+        for name, tuned in self.tuned.items():
+            tuned["trials"].to_csv(run_dir / f"{name}_tuning_trials.csv", index=False)
+            with open(run_dir / f"{name}_best_settings.json", "w") as f:
+                json.dump(tuned["best_settings"], f, indent=4)
+
+
     def run(self):
         self.prepare_data()
         self.train_models()
         self.save_models()
 
         results = self.evaluate_models()
-        results_path = Path(self.config["results_path"])
-        results_path.parent.mkdir(parents=True, exist_ok=True)
-        results.to_csv(results_path, index=False)
-        
-        for model_name, log in self.training_logs.items():
-            file_name = f"{model_name}_training_log.csv"
-            log.to_csv(results_path.parent / file_name, index=False)
-        
-        for name, tuned in self.tuned.items():
-            tuned["trials"].to_csv(results_path.parent / f"{name}_tuning_trials.csv", index=False)
-            with open(results_path.parent / f"{name}_best_settings.json", "w") as f:
-                json.dump(tuned["best_settings"], f, indent=4)
+        self.save_results(results)
 
         print(results[["model", "split", "log_loss"]].to_string(index=False))
         return results
+
+
+def run_ablation(config, run_name, ablation):
+    """one run with only the ablation's models switched on and its settings changed"""
+    models = {name: {**entry, "use": name in ablation["models"], "tune": False} for name, entry in config["models"].items()}
+    experiment = Experiment({**config, "run_name": run_name, "models": models})
+    for config_name, key, value in ablation["changes"]:
+        experiment.change_setting(config_name, key, value)
+    return experiment.run()
 
 
 if __name__ == "__main__":

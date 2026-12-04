@@ -1,3 +1,4 @@
+import numpy as np
 import torch
 import torch.nn as nn
 from src.Training.dataset_DL import locate_rows, pad_sequences
@@ -15,6 +16,8 @@ class SequenceModel(nn.Module):
         self.cols = ids["column"].tolist() + nums["column"].tolist()
         self.n_ids = len(ids)
         self.batch_size = settings["predict_batch_size"]
+        # None means every row sees its whole history
+        self.last_n = settings["last_n"]
 
         self.embeddings = nn.ModuleList(
             [nn.Embedding(int(size), settings["embedding_dim"]) for size in ids["embedding_size"]]
@@ -30,15 +33,35 @@ class SequenceModel(nn.Module):
         return torch.cat(embedded + [nums], dim=2)
 
 
+    def predict_windows(self, x, seq, step):
+        """each row sees only the last_n events that end at it"""
+        # a view of every window, nothing is copied until a batch is picked
+        windows = x.unfold(1, self.last_n, 1)
+        starts = step - self.last_n + 1
+
+        proba = []
+        for rows in np.array_split(np.arange(len(seq)), -(-len(seq) // self.batch_size)):
+            batch = windows[seq[rows], starts[rows]].transpose(1, 2)
+            # the prediction for the window's last event
+            proba.append(torch.softmax(self(batch), dim=1)[:, :, -1])
+        return torch.cat(proba).numpy()
+
+
     def predict(self, data):
         """one probability per event for every row"""
         x = torch.from_numpy(pad_sequences(data, self.cols, 0))
+        seq, step = locate_rows(data)
 
         self.eval()
         with torch.no_grad():
             # self(batch) gives scores of shape (sequences, classes, events)
             proba = torch.cat([torch.softmax(self(batch), dim=1) for batch in x.split(self.batch_size)])
-        
-        # back from padded sequences to the rows of data, in their order
-        seq, step = locate_rows(data)
-        return proba.transpose(1, 2).numpy()[seq, step]
+            # back from padded sequences to the rows of data, in their order
+            proba = proba.transpose(1, 2).numpy()[seq, step]
+
+            # rows with at most last_n events of history are already right
+            if self.last_n is not None:
+                is_long = step >= self.last_n
+                proba[is_long] = self.predict_windows(x, seq[is_long], step[is_long])
+
+        return proba

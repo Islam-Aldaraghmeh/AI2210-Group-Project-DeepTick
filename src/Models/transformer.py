@@ -13,6 +13,8 @@ class Transformer(SequenceModel):
         self.project = nn.Linear(self.input_size, size)
         # attention has no sense of order, so every step gets its own learned vector
         self.position = nn.Embedding(settings["max_length"], size)
+        # off for the ablation, then only the causal mask tells the model about order
+        self.use_position = settings["use_position"]
 
         layer = nn.TransformerEncoderLayer(
             size,
@@ -28,7 +30,9 @@ class Transformer(SequenceModel):
     def forward(self, x):
         n_steps = x.shape[1]
         steps = torch.arange(n_steps, device=x.device)
-        events = self.project(self.embed_events(x)) + self.position(steps)
+        events = self.project(self.embed_events(x))
+        if self.use_position:
+            events = events + self.position(steps)
 
         # the mask hides later events, so a prediction never sees the future
         mask = nn.Transformer.generate_square_subsequent_mask(n_steps, device=x.device)

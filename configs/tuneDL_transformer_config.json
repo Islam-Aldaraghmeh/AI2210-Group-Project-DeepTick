@@ -9,7 +9,9 @@
         "model": {
             "name": "transformer",
             "max_length": 250,
-            "predict_batch_size": 256
+            "use_position": true,
+            "predict_batch_size": 256,
+            "last_n": null
         }
     },
     "choices": {

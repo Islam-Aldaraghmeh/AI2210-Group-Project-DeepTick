@@ -12,6 +12,7 @@
         "hidden_size": 128,
         "num_layers": 1,
         "dropout": 0.1,
-        "predict_batch_size": 256
+        "predict_batch_size": 256,
+        "last_n": null
     }
 }

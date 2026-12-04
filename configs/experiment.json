@@ -1,8 +1,13 @@
 {
+    "run_name": "main",
     "data_path": "AI2210_EventFlow_Dataset/eventflow_train.csv",
+    "provided_test": {
+        "data_path": "AI2210_EventFlow_Dataset/eventflow_test.csv",
+        "labels_path": "AI2210_EventFlow_Dataset/eventflow_test_labels.csv"
+    },
     "models_dir": "outputs/experiment",
     "results_path": "reports/results.csv",
-    "evaluate_splits": ["val", "test"],
+    "evaluate_splits": ["val"],
     "stage_configs": {
         "split": "configs/data_split_config.json",
         "clean": "configs/data_cleaning_config.json",
