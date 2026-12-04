@@ -41,7 +41,7 @@ def tune_DL(train, val, artifacts, config, eval_config):
         loss = evaluate(trained_model, val, eval_config)["log_loss"].iloc[0]
 
         rows.append({"trial": trial, **training, **model, "val_log_loss": loss, "seconds": time.time() - start})
-        print(f"trial {trial}: val {loss:.4f}")
+        print(f"trial {trial}/{n_trials}: val {loss:.4f}")
 
         if loss < best_loss:
             best_loss = loss

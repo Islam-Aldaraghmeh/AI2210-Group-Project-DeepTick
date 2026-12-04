@@ -75,7 +75,8 @@ class DLTrainer:
             self.val_losses = []
         
         start = len(self.train_losses) + 1
-        for epoch in range(start, start + self.config["num_epochs"]):
+        last = start + self.config["num_epochs"] - 1
+        for epoch in range(start, last + 1):
             result = self.train_epoch(model, self.optimizer, train_loader, val_loader)
             epoch_train_loss = result["epoch_train_loss"]
             epoch_val_loss = result["epoch_val_loss"]
@@ -83,7 +84,7 @@ class DLTrainer:
             self.train_losses.append(epoch_train_loss)
             self.val_losses.append(epoch_val_loss)
 
-            print(f"Epoch {epoch}: train: {epoch_train_loss:.4f} | val: {epoch_val_loss:.4f}")
+            print(f"Epoch {epoch}/{last}: train: {epoch_train_loss:.4f} | val: {epoch_val_loss:.4f}")
 
 
 @timed

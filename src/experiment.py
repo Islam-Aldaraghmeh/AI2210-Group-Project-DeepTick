@@ -2,6 +2,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import json
+import time
 import torch
 import joblib
 from pathlib import Path
@@ -101,6 +102,7 @@ class Experiment:
             if not entry["use"]:
                 continue
             model_config = self.model_configs[name]
+            print(f"training {name}")
 
             if name == "baselines":
                 baselines = build_baselines(train, val, self.ML["encoders"], model_config)["models"]
@@ -208,9 +210,39 @@ def run_variant(config, run_name, variant):
     return experiment.run()
 
 
+def completed_runs(results_path):
+    """run names that already have rows in the results file"""
+    results_path = Path(results_path)
+    return set(pd.read_csv(results_path)["run"]) if results_path.exists() else set()
+
+
+def run_variants(config, variants):
+    """runs every variant not yet in the results file, so an interrupted loop picks up where it stopped"""
+    done = completed_runs(config["results_path"])
+    ran = []
+    for i, (run_name, variant) in enumerate(variants.items(), start=1):
+        step = f"[{i}/{len(variants)}] {run_name}"
+        # a run only writes its rows once it finishes, so an interrupted run starts over
+        if run_name in done:
+            print(f"{step}: already in results, skipped")
+            continue
+        print(f"{step}: started at {time.strftime('%H:%M')}")
+        start = time.time()
+        run_variant(config, run_name, variant)
+        print(f"{step}: done in {(time.time() - start) / 60:.1f} min")
+        ran.append(run_name)
+    return ran
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
+    # e.g. configs/ablations.json, runs only the variants not yet in results
+    parser.add_argument("--variants")
     args = parser.parse_args()
 
-    Experiment(read_json(args.config)).run()
+    config = read_json(args.config)
+    if args.variants:
+        run_variants(config, read_json(args.variants))
+    else:
+        Experiment(config).run()
