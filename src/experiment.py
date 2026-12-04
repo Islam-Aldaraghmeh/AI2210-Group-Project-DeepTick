@@ -30,6 +30,7 @@ class Experiment:
         self.DL = None
         # name -> (model, the featurized splits it reads)
         self.models = {}
+        self.training_logs = {}
         # name -> what tune_DL returned, only for models with tune switched on
         self.tuned = {}
 
@@ -69,11 +70,16 @@ class Experiment:
                 self.models[name] = (model, ML_splits)
             elif entry["tune"]:
                 tune_config = read_json(entry["tune_config"])
-                self.tuned[name] = tune_DL(DL_splits["train"], DL_splits["val"], self.DL, tune_config, self.stage_configs["evaluate"])
-                self.models[name] = (self.tuned[name]["best_model"], DL_splits)
+                result = tune_DL(DL_splits["train"], DL_splits["val"], self.DL, tune_config, self.stage_configs["evaluate"])
+                self.tuned[name] = result
+                self.models[name] = (result["best_model"], DL_splits)
+                self.training_logs[name] = result["training_log"]
             else:
-                model = train_DL(DL_splits["train"], DL_splits["val"], self.DL, model_config)["model"]
+                result = train_DL(DL_splits["train"], DL_splits["val"], self.DL, model_config)
+                model = result["model"]
+                training_log = result["training_log"]
                 self.models[name] = (model, DL_splits)
+                self.training_logs[name] = training_log
 
 
     def evaluate_models(self):
@@ -110,6 +116,10 @@ class Experiment:
         results_path = Path(self.config["results_path"])
         results_path.parent.mkdir(parents=True, exist_ok=True)
         results.to_csv(results_path, index=False)
+        
+        for model_name, log in self.training_logs.items():
+            file_name = f"{model_name}_training_log.csv"
+            log.to_csv(results_path.parent / file_name, index=False)
         
         for name, tuned in self.tuned.items():
             tuned["trials"].to_csv(results_path.parent / f"{name}_tuning_trials.csv", index=False)

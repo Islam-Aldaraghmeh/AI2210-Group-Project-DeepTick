@@ -34,20 +34,24 @@ def tune_DL(train, val, artifacts, config, eval_config):
         train_config = {**fixed, **training, "model": {**fixed["model"], **model}}
 
         start = time.time()
-        trained = train_DL(train, val, artifacts, train_config)["model"]
+        result = train_DL(train, val, artifacts, train_config)
+        trained_model = result["model"]
+        training_log = result["training_log"]
         # evaluate scores only the history lengths the official test has, the training log scores all
-        loss = evaluate(trained, val, eval_config)["log_loss"].iloc[0]
+        loss = evaluate(trained_model, val, eval_config)["log_loss"].iloc[0]
 
         rows.append({"trial": trial, **training, **model, "val_log_loss": loss, "seconds": time.time() - start})
         print(f"trial {trial}: val {loss:.4f}")
 
         if loss < best_loss:
             best_loss = loss
-            best_model = trained
+            best_model = trained_model
             best_settings = train_config
+            best_training_log = training_log
 
     out = {
         "best_model": best_model,
+        "training_log": best_training_log,
         "best_settings": best_settings,
         "trials": pd.DataFrame(rows),
         }
@@ -83,6 +87,7 @@ if __name__ == "__main__":
 
     name = config["fixed"]["model"]["name"]
     torch.save(out["best_model"], output_dir / f"{name}.pt")
+    out["training_log"].to_csv(output_dir / f"{name}_training_log.csv", index=False)
     out["trials"].to_csv(output_dir / f"{name}_tuning_trials.csv", index=False)
     # the best settings are a full train_DL config, ready to copy into configs/
     with open(output_dir / f"{name}_best_settings.json", "w") as f:
