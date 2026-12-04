@@ -4,14 +4,14 @@
     "optimizer_name": "AdamW",
     "learning_rate": 0.001,
     "num_epochs": 20,
-    "batch_size": 64,
+    "batch_size": 128,
     "target_column": "target",
     "model": {
         "name": "gru",
-        "embedding_dim": 8,
-        "hidden_size": 128,
-        "num_layers": 1,
-        "dropout": 0.1,
+        "embedding_dim": 16,
+        "hidden_size": 256,
+        "num_layers": 2,
+        "dropout": 0.0,
         "predict_batch_size": 256,
         "last_n": null
     }

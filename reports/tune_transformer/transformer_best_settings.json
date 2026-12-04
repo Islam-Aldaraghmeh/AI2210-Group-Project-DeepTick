@@ -1,0 +1,22 @@
+{
+    "seed": 1,
+    "device": "cpu",
+    "optimizer_name": "AdamW",
+    "target_column": "target",
+    "model": {
+        "name": "transformer",
+        "max_length": 250,
+        "use_position": true,
+        "predict_batch_size": 256,
+        "last_n": null,
+        "embedding_dim": 16,
+        "model_size": 64,
+        "num_heads": 4,
+        "feedforward_size": 256,
+        "num_layers": 3,
+        "dropout": 0.0
+    },
+    "learning_rate": 0.002,
+    "num_epochs": 10,
+    "batch_size": 32
+}
