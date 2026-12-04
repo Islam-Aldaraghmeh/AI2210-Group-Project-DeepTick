@@ -35,15 +35,30 @@
     },
     "row10_last_5": {
         "models": ["gru", "transformer"],
-        "changes": [["gru", "model.last_n", 5], ["transformer", "model.last_n", 5]]
+        "changes": [
+            ["gru", "model.last_n", 5],
+            ["transformer", "model.last_n", 5],
+            ["gru", "batch_size", 4736],
+            ["transformer", "batch_size", 1184]
+        ]
     },
     "row10_last_20": {
         "models": ["gru", "transformer"],
-        "changes": [["gru", "model.last_n", 20], ["transformer", "model.last_n", 20]]
+        "changes": [
+            ["gru", "model.last_n", 20],
+            ["transformer", "model.last_n", 20],
+            ["gru", "batch_size", 1280],
+            ["transformer", "batch_size", 320]
+        ]
     },
     "row10_last_50": {
         "models": ["gru", "transformer"],
-        "changes": [["gru", "model.last_n", 50], ["transformer", "model.last_n", 50]]
+        "changes": [
+            ["gru", "model.last_n", 50],
+            ["transformer", "model.last_n", 50],
+            ["gru", "batch_size", 512],
+            ["transformer", "batch_size", 128]
+        ]
     },
     "row11_gru_1_layer": {
         "models": ["gru"],

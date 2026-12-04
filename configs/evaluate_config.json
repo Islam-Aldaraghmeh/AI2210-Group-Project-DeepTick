@@ -1,5 +1,6 @@
 {
     "target_column": "target",
     "min_history": 90,
-    "max_history": 220
+    "max_history": 220,
+    "history_bins": [90, 120, 150, 180, 221]
 }

@@ -1,4 +1,5 @@
 import argparse
+import numpy as np
 import pandas as pd
 import json
 import torch
@@ -166,6 +167,24 @@ class Experiment:
             with open(run_dir / f"{name}_best_settings.json", "w") as f:
                 json.dump(tuned["best_settings"], f, indent=4)
 
+        if "provided_test" in self.config["evaluate_splits"]:
+            self.save_predictions(run_dir)
+
+
+    def save_predictions(self, run_dir):
+        """every model's 14 probabilities for each provided test sequence, the final predictions"""
+        target_col = self.stage_configs["evaluate"]["target_column"]
+        for name, (model, splits) in self.models.items():
+            data = splits["provided_test"]
+            class_names = self.DL["classes"]["event"] if splits is self.DL["splits"] else self.stage_configs["featurize_ML"]["events"]
+            proba = np.asarray(model.predict(data.drop(columns=[target_col])))
+
+            # attach_labels gave only each sequence's last row a target, that row ends the prefix
+            is_last = data[target_col].notna().to_numpy()
+            predictions = pd.DataFrame(proba[is_last], columns=list(class_names))
+            predictions.insert(0, "sequence_id", data.loc[is_last, "sequence_id"].to_numpy())
+            predictions.to_csv(run_dir / f"{name}_provided_test_predictions.csv", index=False)
+
 
     def run(self):
         self.prepare_data()
@@ -179,11 +198,12 @@ class Experiment:
         return results
 
 
-def run_ablation(config, run_name, ablation):
-    """one run with only the ablation's models switched on and its settings changed"""
-    models = {name: {**entry, "use": name in ablation["models"], "tune": False} for name, entry in config["models"].items()}
+def run_variant(config, run_name, variant):
+    """one run with only the variant's models on, the ones in its tune list tuned, its settings changed"""
+    tune = variant.get("tune", [])
+    models = {name: {**entry, "use": name in variant["models"], "tune": name in tune} for name, entry in config["models"].items()}
     experiment = Experiment({**config, "run_name": run_name, "models": models})
-    for config_name, key, value in ablation["changes"]:
+    for config_name, key, value in variant.get("changes", []):
         experiment.change_setting(config_name, key, value)
     return experiment.run()
 

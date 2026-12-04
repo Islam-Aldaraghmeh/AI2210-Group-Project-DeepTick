@@ -20,23 +20,26 @@ def load_model(model_path):
     raise ValueError("model must be saved as .joblib or .pt")
 
 
+def select_scored(data, config):
+    """rows with a next event and a history length the official test has"""
+    # the official test cuts every sequence after 90 to 220 events, so only those rows are scored
+    # row i of a sequence ends a history of i + 1 events
+    history = data["event_index"] + 1
+    # the last row of a sequence has no next event to score
+    is_scored = (history >= config["min_history"]) & (history <= config["max_history"]) & data[config["target_column"]].notna()
+    return is_scored.to_numpy()
+
+
 def evaluate(model, data, config):
     """evaluates any model on featurized and cleaned data"""
     
     # Read config
     target_col = config["target_column"]
-    min_history = config["min_history"]
-    max_history = config["max_history"]
     
     # every model's predict returns one probability per class, columns in class order
     # it gets every row, since sequence models need the events before the scored ones
     proba = np.asarray(model.predict(data.drop(columns=[target_col])))
-    
-    # the official test cuts every sequence after 90 to 220 events, so only those rows are scored
-    # row i of a sequence ends a history of i + 1 events
-    history = data["event_index"] + 1
-    # the last row of a sequence has no next event to score
-    scored = ((history >= min_history) & (history <= max_history) & data[target_col].notna()).to_numpy()
+    scored = select_scored(data, config)
     
     y = data.loc[scored, target_col].to_numpy().astype(int)
     proba = proba[scored]

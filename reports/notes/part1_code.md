@@ -4,5 +4,5 @@
 - **Last N events**: `model.last_n` in the DL configs. Training cuts sequences into pieces (`cut_pieces` in `src/Training/dataset_DL.py`), prediction uses windows (`predict_windows` in `src/Models/sequence_model.py`).
 - **Positional embedding switch**: `model.use_position` in the transformer configs, used in `src/Models/transformer.py`.
 - **Provided test as 4th split**: add `"provided_test"` to `evaluate_splits`. `load_splits` and `attach_labels` in `src/experiment.py`, label on each sequence's last row only.
-- **Ablation loop**: entries in `configs/ablations.json`, `run_ablation` + `Experiment.change_setting` in `src/experiment.py`, loop at the end of `notebooks/experiment.ipynb`.
+- **Ablation loop**: entries in `configs/ablations.json`, `run_variant` + `Experiment.change_setting` in `src/experiment.py`, loop at the end of `notebooks/experiment.ipynb`.
 - **Smoke test**: `notebooks/test.ipynb`, whole pipeline on 300 sequences in ~10 s.
