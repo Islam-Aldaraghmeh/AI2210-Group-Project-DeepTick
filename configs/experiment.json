@@ -18,7 +18,7 @@
     "models": {
         "baselines": {"use": true, "config": "configs/build_baselines.json"},
         "tree": {"use": true, "config": "configs/train_ML.json"},
-        "gru": {"use": false, "config": "configs/trainDL_gru_config.json", "tune": false, "tune_config": "configs/tuneDL_gru_config.json"},
-        "transformer": {"use": false, "config": "configs/trainDL_transformer_config.json", "tune": false, "tune_config": "configs/tuneDL_transformer_config.json"}
+        "gru": {"use": true, "config": "configs/trainDL_gru_config.json", "tune": false, "tune_config": "configs/tuneDL_gru_config.json"},
+        "transformer": {"use": true, "config": "configs/trainDL_transformer_config.json", "tune": false, "tune_config": "configs/tuneDL_transformer_config.json"}
     }
 }
