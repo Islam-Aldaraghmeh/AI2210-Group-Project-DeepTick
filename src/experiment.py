@@ -43,7 +43,7 @@ class Experiment:
         self.DL = None
         # name -> (model, the featurized splits it reads)
         self.models = {}
-        # name -> train and val log loss per epoch, deep models only
+        # name -> train and val log loss per epoch, or per log_every rounds for the tree
         self.training_logs = {}
         # name -> what tune_DL returned, only for models with tune switched on
         self.tuned = {}
@@ -108,8 +108,9 @@ class Experiment:
                 baselines = build_baselines(train, val, self.ML["encoders"], model_config)["models"]
                 self.models.update({baseline: (model, ML_splits) for baseline, model in baselines.items()})
             elif name == "tree":
-                model = train_ML(train, val, self.ML["encoders"], model_config)["model"]
-                self.models[name] = (model, ML_splits)
+                result = train_ML(train, val, self.ML["encoders"], model_config)
+                self.models[name] = (result["model"], ML_splits)
+                self.training_logs[name] = result["training_log"]
             elif entry["tune"]:
                 tune_config = read_json(entry["tune_config"])
                 result = tune_DL(DL_splits["train"], DL_splits["val"], self.DL, tune_config, self.stage_configs["evaluate"])
