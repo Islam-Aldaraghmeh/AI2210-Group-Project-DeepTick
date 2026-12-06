@@ -1,0 +1,5 @@
+,real (this split),generated
+mean best match,0.6706666666666666,0.651
+95th percentile,0.8333333333333334,0.8333333333333334
+share with at least 90% of positions equal,0.0,0.016666666666666666
+share identical to a training stretch,0.0,0.0

@@ -1,0 +1,5 @@
+,real,n-gram,GRU (event-only),Transformer (event-only),shares only
+mean best match,0.68,0.6247777777777778,0.6657777777777777,0.6244444444444444,0.4724444444444445
+95th percentile,0.8333333333333334,0.8333333333333334,0.8,0.8,0.5666666666666667
+share with at least 90% of positions equal,0.0,0.013333333333333334,0.0,0.0,0.0
+share identical to a training stretch,0.0,0.0,0.0,0.0,0.0

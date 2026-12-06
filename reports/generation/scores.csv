@@ -1,0 +1,9 @@
+,val log loss
+class frequencies (team baseline),2.1687087182723936
+last three events (team baseline),1.6444048385312937
+n-gram generator (ours),1.6303249838373237
+GRU (event-only) (ours),1.4746276140213013
+Transformer (event-only) (ours),1.535144567489624
+"GRU, all features (team)",1.445418119430542
+"Transformer, all features (team)",1.4848979711532593
+"tree, all features (team)",1.4658944981121462
