@@ -1,0 +1,12 @@
+{
+    "seeds": [1, 2, 3, 4, 5],
+    "orders": [1, 2, 3, 4, 5],
+    "run_length_cap": 5,
+    "novelty_length": 8,
+    "novelty_lengths": [4, 6, 8, 10, 12],
+    "nearest_sample": 300,
+    "copy_threshold": 0.9,
+    "nearest_percentile": 95,
+    "concentration_quantile": 0.9,
+    "reports_dir": "reports"
+}

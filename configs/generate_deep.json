@@ -1,0 +1,6 @@
+{
+    "run_name": "generation_event_only",
+    "models": ["gru", "transformer"],
+    "main_model": "gru",
+    "n_samples": 5
+}

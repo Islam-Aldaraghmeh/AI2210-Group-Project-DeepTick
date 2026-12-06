@@ -1,0 +1,15 @@
+{
+    "generation_event_only": {
+        "models": ["gru", "transformer"],
+        "changes": [
+            ["featurize_DL", "features.categorical.cols", ["event_type"]],
+            ["featurize_DL", "features.sensors_current.enabled", false],
+            ["featurize_DL", "features.sensor_diff.enabled", false],
+            ["featurize_DL", "features.event_lags.enabled", false],
+            ["featurize_DL", "features.since_event_type.enabled", false],
+            ["featurize_DL", "features.window_counts.enabled", false],
+            ["featurize_DL", "features.trouble_stats.enabled", false],
+            ["featurize_DL", "features.time_gap.enabled", false]
+        ]
+    }
+}
