@@ -1,0 +1,29 @@
+{
+    "seed": 1,
+    "eval_split": "val",
+    "events": [
+        "COMPONENT_REPLACED",
+        "CONTROL_ALERT",
+        "COOLING_ACTIVATED",
+        "COOLING_FAULT",
+        "EMERGENCY_STOP",
+        "LOAD_DECREASE",
+        "LOAD_INCREASE",
+        "MAINTENANCE_CHECK",
+        "PRESSURE_WARNING",
+        "RECOVERY",
+        "ROUTINE_CHECK",
+        "SENSOR_RESET",
+        "TEMP_WARNING",
+        "VIBRATION_WARNING"
+    ],
+    "smallest_prob": 1e-15,
+    "prefix_length": 90,
+    "n_steps": 30,
+    "n_samples": 20,
+    "n_examples": 3,
+    "model": {
+        "orders": [1, 2, 3, 4, 5],
+        "smoothings": [0.1, 0.5, 1.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0]
+    }
+}
