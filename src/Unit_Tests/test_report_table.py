@@ -38,9 +38,20 @@ def test_report_table_has_the_rows_and_columns_of_the_report():
     real_train = make_table([[0, 1, 2, 1], [1, 0, 0, 2], [2, 2, 1, 1]], ["d", "e", "f"])
     windows = np.array([[0, 1, 2, 0], [1, 1, 0, 2], [2, 0, 1, 1]], dtype=np.int8)
     table = build_report_table(real=real, real_train=real_train, generated=real, shares_only=real, windows=windows, config=CONFIG, sample_size=10)
-    assert table.index.tolist() == ROWS and table.columns.tolist() == ["Generated", "Real val vs train", "Shares only"]
+    assert table.index.tolist() == ROWS and table.columns.tolist() == ["Generated", "Real test vs train", "Shares only"]
     # generated equals real here, so every distance is 0, and every rollout is a training window
     assert table.loc["JS divergence of event shares", "Generated"] == 0 and table.loc["Bigram share difference", "Generated"] == 0
     assert table.loc["Number of rollouts"].tolist() == [3, 3, 3] and table.loc["Rollout length"].tolist() == [4, 4, 4]
     assert table.loc["Gap distribution (if gaps are generated)"].isna().all()
     assert table.loc["Nearest training sequence", "Generated"] == 1.0
+
+def test_report_table_label_follows_split_and_nothing_else_changes():
+    real = make_table([[0, 1, 2, 0], [1, 1, 0, 2], [2, 0, 1, 1]], ["a", "b", "c"])
+    real_train = make_table([[0, 1, 2, 1], [1, 0, 0, 2], [2, 2, 1, 1]], ["d", "e", "f"])
+    windows = np.array([[0, 1, 2, 0], [1, 1, 0, 2], [2, 0, 1, 1]], dtype=np.int8)
+    inputs = dict(real=real, real_train=real_train, generated=real, shares_only=real, windows=windows, config=CONFIG, sample_size=10)
+    default = build_report_table(**inputs)
+    validation = build_report_table(**inputs, split="val")
+    assert default.columns.tolist() == ["Generated", "Real test vs train", "Shares only"]
+    assert validation.columns.tolist() == ["Generated", "Real val vs train", "Shares only"]
+    pd.testing.assert_frame_equal(validation.rename(columns={"Real val vs train": "Real test vs train"}), default)

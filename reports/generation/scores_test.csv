@@ -1,0 +1,4 @@
+,held-out test log loss
+n-gram,1.6264690889459352
+GRU (event-only),1.4749361811334216
+Transformer (event-only),1.534024727316057

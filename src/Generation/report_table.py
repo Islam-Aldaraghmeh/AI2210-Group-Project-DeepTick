@@ -23,12 +23,12 @@ def describe_set(reference: pd.DataFrame, candidate: pd.DataFrame, windows: np.n
 
 
 def build_report_table(real: pd.DataFrame, real_train: pd.DataFrame, generated: pd.DataFrame, shares_only: pd.DataFrame,
-                       windows: np.ndarray, config: dict, sample_size: int) -> pd.DataFrame:
-    """the report's diagnostics table: generated, real validation against train, and a sampler of event shares only"""
+                       windows: np.ndarray, config: dict, sample_size: int, split: str = "test") -> pd.DataFrame:
+    """the report's diagnostics table: generated, the real held-out continuations against train, and a sampler of event shares only"""
     rng = np.random.default_rng(config["seed"])
-    # real validation plays the generator in its column, and train is the reference, the best case
+    # the real held-out continuations (split: "test" or "val") play the generator in their column, and train is the reference, the best case
     return pd.DataFrame({
         "Generated": describe_set(real, generated, windows, config, sample_size, rng),
-        "Real val vs train": describe_set(real_train, real, windows, config, sample_size, rng),
+        f"Real {split} vs train": describe_set(real_train, real, windows, config, sample_size, rng),
         "Shares only": describe_set(real, shares_only, windows, config, sample_size, rng),
     })

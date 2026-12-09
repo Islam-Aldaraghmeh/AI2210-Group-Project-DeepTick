@@ -1,6 +1,6 @@
 {
     "seed": 1,
-    "eval_split": "val",
+    "eval_split": "test",
     "events": [
         "COMPONENT_REPLACED",
         "CONTROL_ALERT",

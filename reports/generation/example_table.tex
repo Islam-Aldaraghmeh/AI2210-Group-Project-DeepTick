@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{The first 8 events after the prefix of test machine TR05852: the real continuation and the first rollout of the n-gram and of the GRU. We chose the machine whose three columns change event closest to the typical rate of real machines. All generators use the same random draws, so their rollouts can look alike at some steps.}
+\label{tab:examples}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+Step & Real & n-gram & GRU (event-only) \\
+\midrule
+1 & Maintenance check & Temp warning & Temp warning \\
+2 & Vibration warning & Cooling fault & Cooling activated \\
+3 & Temp warning & Maintenance check & Temp warning \\
+4 & Temp warning & Temp warning & Temp warning \\
+5 & Temp warning & Temp warning & Maintenance check \\
+6 & Temp warning & Maintenance check & Maintenance check \\
+7 & Cooling activated & Temp warning & Temp warning \\
+8 & Temp warning & Temp warning & Temp warning \\
+\bottomrule
+\end{tabular}
+\end{table}
