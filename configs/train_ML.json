@@ -18,11 +18,11 @@
     ],
     "smallest_prob": 1e-15,
     "model": {
-        "learning_rate": 0.05,
-        "rounds": 350,
-        "leaves": 31,
-        "min_rows_per_leaf": 200,
-        "l2": 1.0
+        "learning_rate": 0.0236,
+        "rounds": 535,
+        "leaves": 56,
+        "min_rows_per_leaf": 691,
+        "l2": 2.3595
     },
     "log_every": 25
 }

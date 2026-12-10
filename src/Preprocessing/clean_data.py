@@ -18,7 +18,6 @@ def fit_clip_bounds(train_df, cols, quantiles):
 
 def clean_data(df, config, fill_values, clip_bounds):
     """Spike clipping, then back-only imputation within each sequence, with training-set fallbacks."""
-    
     window_size = config["back_median_window_size"]
     missing_cols = config["missing_columns"]
     drop_cols_names = config["drop_columns_names"]

@@ -2,6 +2,7 @@ AI2210_EventFlow_Dataset/
 AI2210 - Project.pdf
 cache/
 outputs/
+CONTRACT.md
 
 .DS_Store
 __pycache__/
@@ -10,3 +11,9 @@ myproject.egg-info
 Islam_experiment_plan_updated.pdf
 Islam_experiment_plan.pdf
 plan.md
+
+Report_Presentation/
+
+# scratch notebooks
+notebooks/islam_testing.ipynb
+notebooks/test.ipynb
