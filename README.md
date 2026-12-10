@@ -2,6 +2,10 @@
 
 Code for the AI2210 group project. One pipeline cleans the EventFlow histories, builds the features, trains the baselines, a gradient-boosted tree, a GRU and a Transformer, and scores every model with multiclass log loss. A second part rolls the deep models out as event generators and checks the rollouts against real continuations.
 
+## Report
+
+We included our report (DeepTick_Report.pdf) in the repository for ease of access.
+
 ## Setup
 
 Python 3.12. Dependencies are in `pyproject.toml`, pinned in `uv.lock`.
