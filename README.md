@@ -71,3 +71,7 @@ Settings are in `configs/generate.json`, `configs/generate_deep.json` and `confi
 ## Team
 
 DeepTick: Islam Aldaraghmeh, Mohamed Maher, Teya Chobanova.
+
+## AI use
+
+All planning, decision making, and code structure was done by us. AI was only used to implement or continue/extend our hand written code following a plan we manually designed.
