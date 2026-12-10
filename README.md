@@ -70,4 +70,4 @@ Settings are in `configs/generate.json`, `configs/generate_deep.json` and `confi
 
 ## Team
 
-DeepTick: Islam Aldaraghmeh, Mohamed Maher, Teya.
+DeepTick: Islam Aldaraghmeh, Mohamed Maher, Teya Chobanova.
